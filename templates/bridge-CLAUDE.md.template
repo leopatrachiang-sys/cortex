@@ -1,0 +1,23 @@
+<!-- CORTEX:BRIDGE -->
+## Cortex Brain awareness
+
+{{USER_NAME}} maintains a multi-entity "Cortex Brain" at:
+
+`{{BRAIN_ROOT}}`
+
+Each subfolder is a separate operating context with its own `CLAUDE.md` and
+`MEMORY.md`. The root `CLAUDE.md` there is the orchestrator — read it before
+acting on anything that could relate to one of these contexts.
+
+**When to load the Brain:** if a task touches {{USER_NAME}}'s life or business
+contexts, read the root `{{BRAIN_ROOT}}/CLAUDE.md` and follow its routing table
+to the right entity. Pure coding / infra work that touches none of them — skip
+the Brain and use the local project's `CLAUDE.md`.
+
+**Memory protocol:** when {{USER_NAME}} says "remember this in <entity>" or "save
+this", write it to that entity's `MEMORY.md` under the Brain (or the Brain's root
+`MEMORY.md` if it's cross-entity). The Brain's `MEMORY.md` files are the source of
+truth and win over any session-recall system on conflict.
+
+**When unclear** which context applies, ask rather than guess.
+<!-- /CORTEX:BRIDGE -->

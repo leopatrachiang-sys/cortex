@@ -1,0 +1,17 @@
+{
+  "name": "cortex",
+  "owner": {
+    "name": "YOUR_NAME"
+  },
+  "metadata": {
+    "description": "Cortex — a generator that gives Claude Code a personalized multi-entity brain.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "cortex",
+      "source": "./",
+      "description": "Interview-driven generator that scaffolds a multi-entity brain (memory hierarchy + context routing + separation walls) for Claude Code."
+    }
+  ]
+}

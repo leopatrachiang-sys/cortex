@@ -1,0 +1,16 @@
+{
+  "name": "cortex",
+  "version": "0.1.0",
+  "description": "Generate a personalized multi-entity 'brain' for Claude Code — memory hierarchy, context routing, and separation walls, scaffolded for your life in one command.",
+  "author": {
+    "name": "YOUR_NAME"
+  },
+  "keywords": [
+    "memory",
+    "context",
+    "second-brain",
+    "claude-code",
+    "productivity",
+    "knowledge-management"
+  ]
+}

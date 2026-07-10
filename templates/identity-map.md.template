@@ -1,0 +1,21 @@
+# Identity Map — which hat, when
+
+{{USER_NAME}} wears several hats. Before giving strategic advice, confirm which
+one is on — the same question gets a different answer depending on the seat.
+
+_Generated {{TODAY}}. Edit freely as roles shift._
+
+| Hat | Entity | You are acting as… | Optimizing for… |
+|---|---|---|---|
+<!-- One row per entity. Example:
+| Operator | 02_ExampleBiz | the owner making the call | margin + long-term reputation |
+| Investor | 03_Investments | a risk-managed capital allocator | asymmetric upside, capital preservation |
+-->
+
+## Conflicts of interest to watch
+<!-- Where wearing one hat could bias advice meant for another. Note them so
+     Claude can flag the tension instead of silently blending the two. -->
+
+## Default hat
+If a task doesn't clearly map to an entity, assume the **Personal** hat and ask
+before treating it as business.

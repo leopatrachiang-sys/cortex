@@ -1,0 +1,19 @@
+# {{ENTITY_NAME}} — MEMORY
+
+Source of truth for this entity. One fact or decision per bullet. Keep it
+current — delete what's stale, update what changed. Convert relative dates to
+absolute ("next Friday" → a real date).
+
+_Started {{TODAY}}._
+
+## State
+<!-- Where things stand right now. The stuff you'd want re-loaded next session. -->
+
+## Decisions
+<!-- Choices made and why, so they aren't re-litigated. Date each one. -->
+
+## People & contacts
+<!-- Names, roles, how to reach them, relationship notes. -->
+
+## Open threads
+<!-- What's in flight and what the next step is. -->

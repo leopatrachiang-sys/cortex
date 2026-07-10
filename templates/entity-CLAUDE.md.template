@@ -1,0 +1,29 @@
+# {{ENTITY_NAME}} — Context Rules
+
+{{ENTITY_PURPOSE}}
+
+This folder is one entity in {{USER_NAME}}'s Cortex Brain. Load it when a task
+involves: **{{ENTITY_KEYWORDS}}**.
+
+---
+
+## Voice
+{{ENTITY_VOICE}}
+
+## What belongs here
+- Durable knowledge about this entity: state, decisions, contacts, ongoing work.
+- `MEMORY.md` in this folder is the **source of truth** for this entity.
+
+## What does NOT belong here
+- Facts about other entities — route those to their own folder.
+- Financial figures or confidential details from a walled entity (see the root
+  orchestrator's separation rules).
+
+## File saves for this entity
+Persistent artifacts → this folder (make subfolders as needed). One-off →
+`~/Documents/`. Unclear → the Brain's inbox.
+
+## Working notes
+<!-- Add entity-specific instructions here over time: preferred tools, key
+     people, recurring workflows, links to dashboards or repos. Keep it lean —
+     durable rules, not session chatter. -->
