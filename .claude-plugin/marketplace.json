@@ -1,7 +1,7 @@
 {
   "name": "cortex",
   "owner": {
-    "name": "YOUR_NAME"
+    "name": "Leo"
   },
   "metadata": {
     "description": "Cortex — a generator that gives Claude Code a personalized multi-entity brain.",

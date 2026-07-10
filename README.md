@@ -66,7 +66,7 @@ the hard way:
 ## Install
 
 ```
-/plugin marketplace add YOUR_GITHUB/cortex
+/plugin marketplace add leopatrachiang-sys/cortex
 /plugin install cortex
 ```
 
