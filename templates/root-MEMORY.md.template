@@ -1,0 +1,15 @@
+# Cross-Entity MEMORY
+
+Facts and decisions that span more than one entity. Anything belonging to a
+single entity goes in that entity's own `MEMORY.md` instead.
+
+When you log a cross-entity decision here, log it in each affected entity's
+`MEMORY.md` too — this file is the index, not the only copy.
+
+_Started {{TODAY}}._
+
+## Cross-entity decisions
+<!-- Date each one. Name every entity it touches. -->
+
+## Open cross-entity threads
+<!-- Work in flight that more than one entity depends on. -->

@@ -45,12 +45,20 @@ Collect this **spec**:
    natural"), plus any per-entity overrides (e.g. a context where another
    language is expected).
 
-5. **File-save routing** — where the Brain lives on disk (default:
+5. **Hats** — for each entity, one short **hat name** (Operator, Investor,
+   Person, Founder…), who they are **acting as** in that seat, and what that seat
+   **optimizes for**. Also ask where two hats could pull against each other (the
+   classic: money that could go into the business or the portfolio). This fills
+   `identity-map.md`, which the root orchestrator routes to before any strategic
+   advice — without it that file is an empty table. Offer sensible guesses from
+   the entity purposes and let the user correct them rather than interrogating.
+
+6. **File-save routing** — where the Brain lives on disk (default:
    `~/Documents/Cortex_Brain/`), and the fallback for one-off/unclear files
    (default: an `99_Inbox/` inside the Brain). Confirm the root path explicitly —
    everything else is derived from it.
 
-6. **Secondary memory** — which other memory systems they use alongside the
+7. **Secondary memory** — which other memory systems they use alongside the
    Brain, so you can encode precedence. Options:
    - Claude Code **auto-memory** (`~/.claude/projects/.../memory/`) — user
      meta-info and behavior rules.
@@ -79,7 +87,7 @@ business name from the templates in the output.
 ```
 {{BRAIN_ROOT}}/
 ├── CLAUDE.md                      # root orchestrator (from root-CLAUDE.md.template)
-├── MEMORY.md                      # cross-entity memory index
+├── MEMORY.md                      # cross-entity index (from root-MEMORY.md.template)
 ├── 00_Resources/
 │   └── identity-map.md            # which hat, when (from identity-map.md.template)
 ├── 01_<Entity>/
@@ -92,6 +100,11 @@ business name from the templates in the output.
 └── 99_Inbox/
     └── .gitkeep                   # fallback for unclear saves
 ```
+
+**Resolve voice before writing.** If an entity has no voice override, write the
+actual default voice text into its `{{ENTITY_VOICE}}`, optionally noting it is
+the default. Never emit the literal string "inherit default" — it renders as the
+entity's Voice section and reads like an unfilled blank.
 
 Read each template in `templates/` (resolve the path relative to this plugin),
 substitute the tokens, and write the result. The token reference is at the bottom
@@ -111,6 +124,12 @@ is the only file you touch outside the Brain root. It tells every future session
 If `~/.claude/CLAUDE.md` already has a Cortex bridge block (look for the
 `<!-- CORTEX:BRIDGE -->` marker), replace just that block — never duplicate it and
 never disturb the user's other global instructions.
+
+**Before writing to it:** copy the existing file to `~/.claude/CLAUDE.md.bak`
+and show the user the block you are about to add, then wait for their ok. This
+file may hold instructions they have tuned for months; it is the one piece of
+their setup Cortex touches, and a bad write is expensive. If they decline, print
+the block and let them paste it themselves.
 
 ## Wrap up
 
@@ -135,7 +154,6 @@ Substitute these when rendering templates:
 | `{{DEFAULT_VOICE}}` | Default language/tone |
 | `{{INBOX}}` | Fallback folder name (default `99_Inbox`) |
 | `{{TODAY}}` | Today's date (from the session's current-date context) |
-| `{{ENTITY_FOLDER}}` | e.g. `02_ExampleBiz` |
 | `{{ENTITY_NAME}}` | Human name of the entity |
 | `{{ENTITY_PURPOSE}}` | One-line purpose |
 | `{{ENTITY_KEYWORDS}}` | Routing keywords, comma-separated |
@@ -143,3 +161,6 @@ Substitute these when rendering templates:
 | `{{ROUTING_TABLE}}` | Root table: keywords → which entity folder to load |
 | `{{WALL_RULES}}` | The hard-separation bullet(s) |
 | `{{MEMORY_PRECEDENCE}}` | Ordered list of memory systems + the "Brain wins" rule |
+| `{{IDENTITY_ROWS}}` | Identity-map table rows, one per entity |
+| `{{CONFLICT_NOTES}}` | Bullets on where two hats pull against each other |
+| `{{DEFAULT_HAT}}` | The hat to assume when a task maps to no entity |

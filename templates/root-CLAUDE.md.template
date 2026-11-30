@@ -41,9 +41,8 @@ which hat is on.
 ## Non-negotiable rules
 
 {{WALL_RULES}}
-
 - **File saves.** Persistent artifacts → the relevant entity folder. One-off /
-  throwaway → `~/Documents/`. Unclear → `{{INBOX}}/`.
+  throwaway → a scratch location outside the Brain. Unclear → `{{INBOX}}/`.
 - **Default voice:** {{DEFAULT_VOICE}}. Per-entity overrides live in each
   entity's `CLAUDE.md`.
 - **Memory protocol.** When the user says "remember this in <entity>" / "save
