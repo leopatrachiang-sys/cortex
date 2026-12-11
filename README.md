@@ -63,6 +63,16 @@ the hard way:
 - **An identity map.** The same question gets a different answer depending on
   which hat you're wearing. Cortex writes that down so advice stays honest.
 
+## The bigger picture
+
+Cortex automates the first two steps of a larger pattern: a shared markdown
+"brain" that every Claude surface reads, one surface that writes git, a small
+ops stack that keeps it healthy on a schedule, and narrow logged paths for
+agents on other devices. [`BLUEPRINT.md`](BLUEPRINT.md) is the full write-up —
+architecture, the self-maintenance jobs, the phone-agent inbox loop, and the
+lessons that each cost something to learn. Start with Cortex; grow into the
+blueprint only as far as you need.
+
 ## Install
 
 ```
