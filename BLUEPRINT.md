@@ -2,6 +2,11 @@
 
 > A universal, public-safe write-up of a personal Claude ecosystem: the architecture, the patterns, and how to build your own. No private data, names, figures or identifiers. Adapt every name and number to your own setup.
 
+**How to use this:** run [Cortex](README.md) for steps 1–2. For anything further,
+give this file to Claude Code and build one step at a time. It will write the
+scripts and walk you through the parts only you can approve: app sign-ins,
+OS permission prompts, networking between machines.
+
 ## The idea
 
 Keep **one folder of plain markdown** — the *Brain* — as the shared memory for every Claude you use. Split it into **workstations** (one per business, project or area of life). Every Claude surface reads the same files, so whichever Claude you talk to already knows where things stand. Exactly **one** surface writes to git. A handful of small shell scripts keep it healthy on a schedule, and a daily alarm tells you when something stops.
@@ -104,7 +109,45 @@ Design rules:
 - **Hard permissions, not just instructions.** Ship the inbox session a `.claude/settings.json` that denies edits to the Brain, commits, pushes, SSH and `.env` reads.
 - **Append-only guard.** If the remote log shrinks or an old entry changes, keep your copy and raise an alarm.
 
-## 5. Extensions worth having
+## 5. Connecting the pieces
+
+Each link below is one decision. Wire them in this order and stop wherever you
+have enough.
+
+**Claude Code → the Brain.** Put a short bridge in your user-level
+`~/.claude/CLAUDE.md` that names the Brain's folder and its routing rules. Now
+every Code session, started in any folder, knows the Brain exists and loads
+the right workstation. Code is the one surface allowed to commit and push.
+
+**A long-form workspace (e.g. Cowork) → the Brain.** Point the workspace at
+the same Brain folder, so it reads and edits the very files Code reads. Give
+it one rule in writing: edit files, never commit. The weekly sweep in Code
+commits whatever it changed, so history stays in one writer's hands.
+
+**Phone agent (e.g. Duet) → the Brain.** A cloud agent can't reach a folder on
+your computer, so don't try to give it one. Give it a single relay instead: it
+sends your words, through Remote Control, to a Claude Code session whose only
+job is to append dated entries to its own log (section 4). The main computer
+pulls that log; the promoter folds it into `MEMORY.md`.
+
+**Always-on machine → main computer.** Optional, and only worth it once you
+want work to happen while your laptop is closed. It keeps a *read-only* copy
+of the Brain (pulled from git, or synced additively) and hosts the inbox
+session. The two machines need a way to reach each other: a private network
+between your own devices, or git itself as the transport. Never expose either
+machine's shell to the open internet.
+
+**Overnight coding on the always-on machine.** Start a Claude Code session
+there in the *project's* repo, not the Brain, on its own branch. It commits to
+that project only. From your phone, Remote Control lets you check progress or
+answer a question it's blocked on. In the morning you review the branch or
+pull request like any other change. Three rules make this safe:
+- keep the machine awake (power settings), or long jobs die mid-run;
+- ship the session a `.claude/settings.json` that denies edits outside the
+  project, force-pushes and secret files;
+- require proof, not "done": a passing test run or a pushed commit hash.
+
+## 6. Extensions worth having
 - **Memory/recall plugin** for cross-session history. Treat it as recall, not record: the Brain wins on conflicts.
 - **A second model as reviewer** for high-stakes code. Writer and reviewer are always different models.
 - **Skills** for recurring workflows: a domain skill that loads your framework, a "keep models current" skill, a periodic surface audit, a tutor.
@@ -113,7 +156,7 @@ Design rules:
 - **Guard hooks** around anything that moves money or deploys: block risky git operations, and require a passing self-test before a push.
 - **An install log.** Before adding any plugin, skill or MCP, check a log of past decisions, audit it, then record the verdict.
 
-## 6. Lessons (each one cost something)
+## 7. Lessons (each one cost something)
 1. **Measure outcomes, not "the script ran."** One background job died silently for five weeks, another for twenty days. Every job now has a max-silence row, and a daily alarm reads it.
 2. **Fail closed.** A monitor that can't read its own results must say so, not "all clear".
 3. **Background jobs meet OS reality.** Privacy permissions need signed runners. Lid-closed maintenance wakes have no network, so retry before blaming anything. Missed calendar slots need catch-up windows. A pop-up can be killed when its script exits.
@@ -122,7 +165,7 @@ Design rules:
 6. **Mirror ≠ copy.** A "true mirror" sync would have deleted notes the other machine had written itself. Copy additively unless deletion is the point.
 7. **Docs drift one fix at a time.** Systems built incrementally need a periodic two-angle audit (failure modes + architecture/drift), followed by one consolidation pass.
 
-## 7. Start small
+## 8. Start small
 1. A Brain folder with root `CLAUDE.md` + `MEMORY.md` and 2–3 workstations.
 2. A global bridge so every session finds it.
 3. A git repo, and one surface that commits.
