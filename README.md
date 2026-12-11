@@ -2,6 +2,24 @@
 
 **Give Claude Code a brain that fits your life — generated in one command.**
 
+> ### New to Claude? Start here
+>
+> 1. **Install Claude Code**: see [claude.com/claude-code](https://claude.com/claude-code).
+> 2. **Open it in a terminal** (type `claude`) and paste these three lines, one at a time:
+>    ```
+>    /plugin marketplace add leopatrachiang-sys/cortex
+>    /plugin install cortex
+>    /brain-init
+>    ```
+>    Answer the questions about the parts of your life you want Claude to keep
+>    track of (work, a side project, personal…). It builds everything for you.
+> 3. **One habit:** whenever something is worth keeping, tell Claude
+>    *"remember this in personal"* (or whichever area). It saves it in the right
+>    place, and every future session will know it.
+>
+> That's all you need. Everything else below (`/brain-ops`, the blueprint) is
+> for later, when you want more.
+
 Most people use Claude Code with a single `CLAUDE.md` and hope it remembers
 things. That breaks the moment you wear more than one hat: a job, a side
 business, investments, personal life. Context bleeds. Facts about one thing
@@ -15,7 +33,7 @@ no one else's folders to delete.
 /brain-init
 ```
 
-That's it. Answer ~6 questions. Cortex scaffolds a multi-entity brain and wires
+That's it. Answer a few questions. Cortex scaffolds a multi-entity brain and wires
 it into Claude Code so every future session routes itself.
 
 ---
