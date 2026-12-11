@@ -1,0 +1,4 @@
+# >>> cortex-brain >>>
+0 {{SWEEP_HOUR}} * * {{SWEEP_WEEKDAY}} PATH=/usr/local/bin:/usr/bin:/bin /bin/bash "{{BRAIN_ROOT}}/00_System/bin/brain-sweep" >> "{{BRAIN_ROOT}}/00_System/logs/cron.log" 2>&1
+0 {{STATUS_HOUR}} * * * PATH=/usr/local/bin:/usr/bin:/bin /bin/bash "{{BRAIN_ROOT}}/00_System/bin/brain-status" --notify --quiet >> "{{BRAIN_ROOT}}/00_System/logs/cron.log" 2>&1
+# <<< cortex-brain <<<

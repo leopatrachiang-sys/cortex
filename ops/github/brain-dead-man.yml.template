@@ -1,0 +1,30 @@
+# Off-machine dead-man check. Runs on GitHub, so it still fires when your
+# computer is off, asleep, or broken. It fails — and GitHub emails you about
+# the failed run — when the brain has not been pushed for too long.
+name: brain dead-man
+
+on:
+  schedule:
+    - cron: "17 1 * * *"   # daily, 01:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if the brain has gone quiet
+        env:
+          MAX_DAYS: "{{DEADMAN_DAYS}}"
+        run: |
+          last=$(git log -1 --format=%ct)
+          days=$(( ($(date +%s) - last) / 86400 ))
+          echo "Last commit on the default branch: ${days} day(s) ago (limit ${MAX_DAYS})."
+          if [ "$days" -gt "$MAX_DAYS" ]; then
+            echo "::error::The brain has not been pushed for ${days} days. Check the weekly sweep on your computer."
+            exit 1
+          fi

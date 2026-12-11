@@ -63,6 +63,25 @@ the hard way:
 - **An identity map.** The same question gets a different answer depending on
   which hat you're wearing. Cortex writes that down so advice stays honest.
 
+## Keep it healthy: `/brain-ops`
+
+A brain nobody maintains drifts: routing tables miss new folders, the inbox
+fills up, and backups quietly stop. Run `/brain-ops` once and it installs:
+
+- **Git backup** to a *private* GitHub repo (it checks the visibility after creating it).
+- **A weekly sweep** that commits each workstation separately and pushes, with
+  retries. It never force-pushes or resets, and it stops and alerts you on a conflict.
+- **A daily health check** that stays silent while the brain is healthy and
+  alerts you when something is wrong: unrouted folders, missing memory files,
+  stray files, conflict markers, unfilled template tokens, stale inbox items, a
+  backup that has stopped.
+- **An off-machine dead-man check** on GitHub Actions that emails you if the
+  brain hasn't been pushed in days, even when your computer is off.
+
+It asks before installing any scheduled job or creating any repo, tests the
+sweep end to end before it finishes, and tells you how to uninstall everything.
+macOS (launchd) and Linux (cron).
+
 ## The bigger picture
 
 Cortex automates the first two steps of a larger pattern: a shared markdown
@@ -80,7 +99,8 @@ blueprint only as far as you need.
 /plugin install cortex
 ```
 
-Then run `/brain-init` and follow the interview.
+Then run `/brain-init` and follow the interview. When you want the brain to
+look after itself, run `/brain-ops`.
 
 > Prefer to look before you leap? See [`examples/example-brain/`](examples/example-brain)
 > for a fully generated (fictional) brain.

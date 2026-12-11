@@ -54,7 +54,9 @@ Collect this **spec**:
    the entity purposes and let the user correct them rather than interrogating.
 
 6. **File-save routing** — where the Brain lives on disk (default:
-   `~/Documents/Cortex_Brain/`), and the fallback for one-off/unclear files
+   `~/Cortex_Brain/` — deliberately not `~/Documents`: on macOS, scheduled jobs
+   can't read that folder without Full Disk Access, and it is often iCloud-synced,
+   which can corrupt a `.git` folder), and the fallback for one-off/unclear files
    (default: an `99_Inbox/` inside the Brain). Confirm the root path explicitly —
    everything else is derived from it.
 
@@ -139,6 +141,8 @@ Tell the user, concisely:
 - the one habit that makes it work: **say "remember this in <entity>"** and the
   fact lands in the right MEMORY.md,
 - how to extend it later (rerun `/brain-init`, or just add a numbered folder).
+- that `/brain-ops` adds git backup, a weekly sweep, a daily health check and
+  an off-machine alarm, when they want the brain to look after itself.
 
 ---
 

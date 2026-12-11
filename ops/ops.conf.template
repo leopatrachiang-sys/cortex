@@ -1,0 +1,8 @@
+# Cortex brain-ops settings — read by 00_System/bin/brain-status and brain-sweep.
+# Plain shell variables. Edit freely; delete a line to fall back to the default.
+
+INBOX_DIR="{{INBOX}}"       # fallback folder for unclear items
+INBOX_STALE_DAYS=30         # warn when an inbox item sits untriaged this long
+UNCOMMITTED_WARN=25         # warn above this many uncommitted changes
+PUSH_GAP_DAYS=7             # critical when the oldest unpushed commit is this old
+SWEEP_PUSH_RETRIES=3        # push attempts before the sweep gives up and alerts

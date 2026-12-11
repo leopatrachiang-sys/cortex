@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# brain-sweep — commit each workstation's changes separately, then push.
+# Lives at <brain>/00_System/bin/brain-sweep and finds the brain from its own path.
+# Never force-pushes, never resets, never resolves a conflict by guessing:
+# it stops, logs, and alerts instead.
+# Exit codes: 0 swept (and pushed if a remote exists), 1 committed but not pushed, 2 failed.
+set -uo pipefail
+
+BRAIN="$(cd "$(dirname "$0")/../.." && pwd)"
+CONF="$BRAIN/00_System/ops.conf"
+SWEEP_PUSH_RETRIES=3
+[ -f "$CONF" ] && . "$CONF"
+
+LOG_DIR="$BRAIN/00_System/logs"
+mkdir -p "$LOG_DIR"
+LOG="$LOG_DIR/sweep.log"
+
+log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
+notify() {
+  if command -v osascript >/dev/null 2>&1; then
+    osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send "$1" "$2" >/dev/null 2>&1
+  fi
+}
+# $1 is a fixed reason string written in this file, safe to show in a notification.
+fail() { log "FAILED: $1"; notify "Brain sweep failed" "$1. See 00_System/logs/sweep.log"; exit 2; }
+
+cd "$BRAIN" || { echo "brain-sweep: brain not found at $BRAIN" >&2; exit 2; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "the brain is not a git repository"
+
+GITDIR="$(git rev-parse --git-dir)"
+if [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ] || [ -f "$GITDIR/MERGE_HEAD" ]; then
+  fail "a merge or rebase is already in progress"
+fi
+if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+  fail "unresolved merge conflicts"
+fi
+if grep -rlE --include='*.md' '^(<<<<<<<|>>>>>>>) ' . 2>/dev/null | grep -qv '^\./\.git/'; then
+  fail "conflict markers found in markdown files"
+fi
+
+log "sweep started"
+DAY=$(date +%Y-%m-%d)
+COMMITS=0
+
+# One commit per top-level workstation folder, so history reads per area.
+git status --porcelain -uall | cut -c4- | sed -e 's/^"//' -e 's/ -> .*//' | awk -F/ '{print $1}' | sort -u |
+while IFS= read -r top; do
+  case "$top" in [0-9][0-9]_*) ;; *) continue ;; esac
+  [ -e "$top" ] || git ls-files --error-unmatch -- "$top" >/dev/null 2>&1 || continue
+  git add -A -- "$top"
+  if ! git diff --cached --quiet; then
+    git commit -q -m "sweep($top): $DAY" && echo "$top"
+  fi
+done > "$LOG_DIR/.swept"
+COMMITS=$(wc -l < "$LOG_DIR/.swept" | tr -d ' ')
+rm -f "$LOG_DIR/.swept"
+
+# Everything else (root files, renames out of a workstation) in one commit.
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -q -m "sweep(root): $DAY"
+  COMMITS=$((COMMITS + 1))
+fi
+log "committed $COMMITS change set(s)"
+
+if ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+  log "no upstream remote: committed locally, nothing pushed"
+  notify "Brain sweep: not backed up" "Committed locally; the brain has no remote to push to."
+  exit 1
+fi
+
+try=1; delay=5
+while :; do
+  if git pull --rebase --quiet >>"$LOG" 2>&1; then
+    if git push --quiet >>"$LOG" 2>&1; then
+      log "pushed"
+      break
+    fi
+  elif [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ]; then
+    git rebase --abort >>"$LOG" 2>&1
+    fail "the remote has conflicting changes; resolve by hand"
+  fi
+  [ "$try" -ge "$SWEEP_PUSH_RETRIES" ] && fail "push failed after $try attempts (offline or signed out?)"
+  log "push attempt $try failed; retrying in ${delay}s"
+  sleep "$delay"
+  try=$((try + 1)); delay=$((delay * 3))
+done
+
+STATUS_OUT=$("$BRAIN/00_System/bin/brain-status" --quiet 2>&1)
+[ -n "$STATUS_OUT" ] && log "post-sweep health: $(printf '%s' "$STATUS_OUT" | head -1)"
+log "sweep finished"
+exit 0

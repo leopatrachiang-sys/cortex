@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# brain-status — health check for a Cortex brain.
+# Lives at <brain>/00_System/bin/brain-status and finds the brain from its own path.
+# Usage: brain-status [--json] [--notify] [--quiet]
+# Exit codes: 0 healthy, 1 warnings, 2 critical.
+set -uo pipefail
+
+BRAIN="$(cd "$(dirname "$0")/../.." && pwd)"
+CONF="$BRAIN/00_System/ops.conf"
+
+# Defaults. Override any of these in 00_System/ops.conf.
+INBOX_DIR="99_Inbox"
+INBOX_STALE_DAYS=30
+UNCOMMITTED_WARN=25
+PUSH_GAP_DAYS=7
+[ -f "$CONF" ] && . "$CONF"
+
+JSON=0; NOTIFY=0; QUIET=0
+for a in "$@"; do
+  case "$a" in
+    --json) JSON=1 ;;
+    --notify) NOTIFY=1 ;;
+    --quiet) QUIET=1 ;;
+    -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
+    *) echo "brain-status: unknown option $a" >&2; exit 64 ;;
+  esac
+done
+
+notify() {
+  # Title and message are built by this script only (level + counts), never
+  # from file names, so nothing user-controlled reaches AppleScript.
+  if command -v osascript >/dev/null 2>&1; then
+    osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send "$1" "$2" >/dev/null 2>&1
+  fi
+}
+
+cd "$BRAIN" || { echo "brain-status: brain not found at $BRAIN" >&2; exit 2; }
+
+LEVEL=0
+FINDINGS=""
+add() {
+  [ "$1" -gt "$LEVEL" ] && LEVEL="$1"
+  if [ "$1" -eq 2 ]; then tag="CRIT"; else tag="WARN"; fi
+  FINDINGS="${FINDINGS}${tag}  $2
+"
+}
+
+# --- structure: root orchestrator, routing table, complete entities ---------
+[ -f CLAUDE.md ] || add 2 "no root CLAUDE.md — the brain has no orchestrator"
+ROUTING_MISSING=0; INCOMPLETE=0
+for d in [0-9][0-9]_*/; do
+  [ -d "$d" ] || continue
+  d="${d%/}"
+  case "$d" in 00_*|99_*) continue ;; esac
+  if [ -f CLAUDE.md ] && ! grep -qF "$d" CLAUDE.md; then
+    add 1 "$d is missing from the routing table in CLAUDE.md"
+    ROUTING_MISSING=$((ROUTING_MISSING + 1))
+  fi
+  for f in CLAUDE.md MEMORY.md; do
+    if [ ! -f "$d/$f" ]; then
+      add 1 "$d has no $f"
+      INCOMPLETE=$((INCOMPLETE + 1))
+    fi
+  done
+done
+
+# --- stray files at the root ------------------------------------------------
+ORPHANS=0
+for e in * .[!.]*; do
+  [ -e "$e" ] || continue
+  case "$e" in
+    CLAUDE.md|MEMORY.md|README.md|.git|.github|.gitignore|.DS_Store|.claude|_to_delete) continue ;;
+    [0-9][0-9]_*) [ -d "$e" ] && continue ;;
+  esac
+  add 1 "stray item at the brain root: $e"
+  ORPHANS=$((ORPHANS + 1))
+done
+
+# --- merge conflict markers and unfilled template tokens --------------------
+CONFLICTS=$(grep -rlE --include='*.md' '^(<<<<<<<|>>>>>>>) ' . 2>/dev/null | grep -vc '^\./\.git/' || true)
+[ "$CONFLICTS" -gt 0 ] && add 2 "$CONFLICTS markdown file(s) contain merge conflict markers"
+TOKENS=$(grep -rlE --include='*.md' '\{\{[A-Z_]+\}\}' . 2>/dev/null | grep -vc '^\./\.git/' || true)
+[ "$TOKENS" -gt 0 ] && add 1 "$TOKENS markdown file(s) still contain unfilled {{TOKENS}}"
+
+# --- stale inbox -------------------------------------------------------------
+STALE_INBOX=0
+if [ -d "$INBOX_DIR" ]; then
+  STALE_INBOX=$(find "$INBOX_DIR" -type f ! -name '.*' -mtime +"$INBOX_STALE_DAYS" 2>/dev/null | wc -l | tr -d ' ')
+  [ "$STALE_INBOX" -gt 0 ] && add 1 "$STALE_INBOX inbox item(s) untriaged for over $INBOX_STALE_DAYS days"
+fi
+
+# --- git: uncommitted drift and push gap -------------------------------------
+UNCOMMITTED=0; AHEAD=0; PUSH_GAP=0
+NOW=$(date +%s)
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  UNCOMMITTED=$(git status --porcelain | wc -l | tr -d ' ')
+  [ "$UNCOMMITTED" -gt "$UNCOMMITTED_WARN" ] && add 1 "$UNCOMMITTED uncommitted changes (limit $UNCOMMITTED_WARN) — run the sweep"
+  if git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+    AHEAD=$(git rev-list --count '@{u}..HEAD')
+    oldest=$(git log '@{u}..HEAD' --format=%ct | tail -1)
+    if [ -n "$oldest" ]; then
+      PUSH_GAP=$(( (NOW - oldest) / 86400 ))
+      if [ "$PUSH_GAP" -ge "$PUSH_GAP_DAYS" ]; then
+        add 2 "$AHEAD commit(s) unpushed, oldest $PUSH_GAP days old — the backup is stale"
+      fi
+    fi
+  else
+    add 1 "no upstream remote — the brain is not backed up anywhere"
+  fi
+else
+  add 1 "the brain is not a git repository — no history, no backup"
+fi
+
+# --- report ------------------------------------------------------------------
+case "$LEVEL" in 0) WORD="ok" ;; 1) WORD="warn" ;; *) WORD="critical" ;; esac
+COUNT=$(printf '%s' "$FINDINGS" | grep -c . || true)
+
+if [ "$JSON" -eq 1 ]; then
+  printf '{"level":"%s","findings":%s,"routing_missing":%s,"incomplete_entities":%s,"stray_root_items":%s,"conflict_files":%s,"token_files":%s,"stale_inbox":%s,"uncommitted":%s,"unpushed":%s,"push_gap_days":%s,"checked_at":"%s"}\n' \
+    "$WORD" "$COUNT" "$ROUTING_MISSING" "$INCOMPLETE" "$ORPHANS" "$CONFLICTS" "$TOKENS" \
+    "$STALE_INBOX" "$UNCOMMITTED" "$AHEAD" "$PUSH_GAP" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+elif [ "$QUIET" -eq 0 ] || [ "$LEVEL" -gt 0 ]; then
+  if [ "$LEVEL" -eq 0 ]; then
+    echo "brain-status: OK — brain healthy"
+  else
+    echo "brain-status: $(echo "$WORD" | tr '[:lower:]' '[:upper:]') — $COUNT finding(s)"
+    printf '%s' "$FINDINGS"
+  fi
+fi
+
+if [ "$NOTIFY" -eq 1 ] && [ "$LEVEL" -gt 0 ]; then
+  notify "Brain health: $WORD" "$COUNT issue(s). Run brain-status for details."
+fi
+exit "$LEVEL"

@@ -2,7 +2,8 @@
 
 > A universal, public-safe write-up of a personal Claude ecosystem: the architecture, the patterns, and how to build your own. No private data, names, figures or identifiers. Adapt every name and number to your own setup.
 
-**How to use this:** run [Cortex](README.md) for steps 1–2. For anything further,
+**How to use this:** [Cortex](README.md) installs steps 1–2 (`/brain-init`) and
+steps 3, 4 and 6 (`/brain-ops`). For anything further,
 give this file to Claude Code and build one step at a time. It will write the
 scripts and walk you through the parts only you can approve: app sign-ins,
 OS permission prompts, networking between machines.

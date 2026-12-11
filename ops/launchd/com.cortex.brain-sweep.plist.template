@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.cortex.brain-sweep</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>{{BRAIN_ROOT}}/00_System/bin/brain-sweep</string>
+  </array>
+  <!-- Weekly. Missed while asleep: launchd runs it once on wake. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key><integer>{{SWEEP_WEEKDAY}}</integer>
+    <key>Hour</key><integer>{{SWEEP_HOUR}}</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key><string>{{BRAIN_ROOT}}/00_System/logs/launchd.log</string>
+  <key>StandardErrorPath</key><string>{{BRAIN_ROOT}}/00_System/logs/launchd.log</string>
+</dict>
+</plist>
